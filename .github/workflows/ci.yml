@@ -28,6 +28,36 @@ jobs:
         run: npm run lint
       - name: Compilar
         run: npm run build
+  navegador:
+    # Fijado a 24.04: es la versión con la que funciona el Chromium de Playwright.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Instalar dependencias
+        run: npm ci
+      - name: Instalar el navegador
+        run: npx playwright install --with-deps chromium
+      - name: Compilar
+        run: npm run build
+      - name: Pruebas de navegador
+        # La API va simulada (e2e/fixtures.ts): no hace falta backend ni IA.
+        run: npx playwright test
+      - name: Guardar el informe si algo falla
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: informe-navegador
+          path: |
+            frontend/playwright-report/
+            frontend/test-results/
+          retention-days: 7
   backend:
     runs-on: ubuntu-latest
     timeout-minutes: 15
