@@ -54,7 +54,7 @@ Backend (`backend/requirements.txt`):
 | Uvicorn | BSD-3-Clause | servidor ASGI |
 | Pydantic | MIT | validación de datos |
 | httpx | BSD-3-Clause | cliente de Ollama |
-| python-jose | MIT | validación de JWT del SSO opcional |
+| PyJWT | MIT | validación de JWT del SSO opcional |
 | python-multipart, python-dotenv | Apache-2.0 / BSD-3-Clause | utilidades |
 
 ## Modelo de IA
