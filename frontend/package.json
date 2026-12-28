@@ -42,6 +42,6 @@
   },
   "license": "(AGPL-3.0-or-later OR EUPL-1.2)",
   "overrides": {
-    "dompurify": "^3.4.13"
+    "dompurify": "^3.5.0"
   }
 }
