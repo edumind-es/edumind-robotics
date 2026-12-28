@@ -19,7 +19,8 @@ test('flujo alumno: pide ayuda a la IA local, inserta codigo y lo ejecuta en el 
   await page.getByPlaceholder(/Escribe tu pregunta o solicitud/).fill('Genera un corazon para micro:bit')
   await page.getByPlaceholder(/Escribe tu pregunta o solicitud/).press('Enter')
 
-  await expect(page.getByText(/display\.show\(Image\.HEART\)/)).toBeVisible()
+  // Solo dentro del chat: el editor ya trae ese mismo texto en su ejemplo inicial.
+  await expect(page.locator('.chat-messages .markdown-content')).toContainText('display.show(Image.HEART)')
   await page.getByRole('button', { name: /Insertar código/ }).click()
   await page.getByTestId('execute-code').click()
 
@@ -36,12 +37,12 @@ test('flujo docente: carga ejemplo, guarda proyecto local y exporta paquete para
   await page.getByText('Corazon E2E').click()
   await page.getByRole('button', { name: /Usar este código/ }).click()
 
-  await page.getByRole('button', { name: 'Proyectos' }).click()
+  await page.getByRole('button', { name: '📁 Proyectos' }).click()
   await page.getByRole('button', { name: /Guardar proyecto actual/ }).click()
   await page.getByPlaceholder(/Nombre del proyecto/).fill('Sesion microbit Nezha')
   await page.locator('.save-modal').getByRole('button', { name: 'Guardar' }).click()
   await expect(page.getByText('Sesion microbit Nezha')).toBeVisible()
-  await page.getByRole('button', { name: 'Proyectos' }).click()
+  await page.getByRole('button', { name: '📁 Proyectos' }).click()
 
   await page.getByRole('button', { name: /Exportar/ }).click()
   await page.getByLabel('Hardware objetivo').selectOption('nezha')
