@@ -19,10 +19,10 @@ from typing import Any
 from urllib.parse import urlencode
 
 import httpx
+import jwt
 from dotenv import load_dotenv
 from fastapi import APIRouter, HTTPException, Request, Response, status
 from fastapi.responses import RedirectResponse
-from jose import JWTError, jwt
 
 
 # Authentication must load the same private environment even when imported by
@@ -235,32 +235,37 @@ async def _jwks(metadata: dict[str, Any]) -> dict[str, Any]:
     return payload
 
 
+# Algoritmo con el que firma Authentik. Se fija aquí y nunca se toma de la
+# cabecera del token: esa cabecera la escribe quien envía el token.
+_ID_TOKEN_ALGORITHM = "RS256"
+
+
 async def _validate_id_token(
     id_token: str, nonce: str, metadata: dict[str, Any]
 ) -> dict[str, Any]:
     try:
         header = jwt.get_unverified_header(id_token)
-        algorithm = header.get("alg")
         key_id = header.get("kid")
-        if not algorithm or str(algorithm).lower() == "none":
-            raise JWTError("Invalid signing algorithm")
         keys = (await _jwks(metadata)).get("keys", [])
         signing_key = next(
             (key for key in keys if key_id is None or key.get("kid") == key_id), None
         )
         if not signing_key:
-            raise JWTError("Signing key not found")
+            raise jwt.InvalidTokenError("Signing key not found")
         claims = jwt.decode(
             id_token,
-            signing_key,
-            algorithms=[algorithm],
+            jwt.PyJWK.from_dict(signing_key, algorithm=_ID_TOKEN_ALGORITHM),
+            algorithms=[_ID_TOKEN_ALGORITHM],
             audience=settings.client_id,
             issuer=metadata["issuer"],
+            # PyJWT rechaza un «iat» futuro; margen para relojes desajustados.
+            leeway=10,
+            options={"require": ["exp", "iat", "aud", "iss"]},
         )
         if claims.get("nonce") != nonce:
-            raise JWTError("Invalid nonce")
+            raise jwt.InvalidTokenError("Invalid nonce")
         return claims
-    except (JWTError, KeyError) as exc:
+    except (jwt.PyJWTError, KeyError) as exc:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="The EDUmind identity response could not be verified",

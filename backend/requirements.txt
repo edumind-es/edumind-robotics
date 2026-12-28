@@ -5,7 +5,7 @@ pydantic==2.14.4
 
 # HTTP Client para Ollama
 httpx==0.29.0
-python-jose[cryptography]==3.5.0
+PyJWT[crypto]==2.15.1
 
 # Utilidades
 python-multipart==0.0.34

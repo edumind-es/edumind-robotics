@@ -2,6 +2,12 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
 
+## [Sin publicar]
+
+### Seguridad
+- La validación del token de identidad (SSO opcional) usa PyJWT en lugar de
+  `python-jose`, solo acepta RS256 y exige caducidad, emisor y destinatario.
+
 ## [1.0.1] — 2026-09-26
 
 Corrección tras la evaluación VCER del 2026-09-25 (de «No recomendable,
