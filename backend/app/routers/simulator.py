@@ -21,6 +21,7 @@ Router para el simulador de micro:bit y Nezha.
 Permite ejecutar código y controlar simuladores sin hardware físico.
 """
 from fastapi import APIRouter, HTTPException, Request
+from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field
 from typing import Optional, Dict, Any
 
@@ -226,8 +227,9 @@ async def execute_code(payload: ExecuteCodeRequest, request: Request):
     if not session:
         raise HTTPException(status_code=404, detail="Session not found")
 
-    # Ejecutar código
-    result = session.executor.execute_code(payload.code)
+    # Ejecutar código en un hilo aparte: si corriera aquí, un programa largo
+    # dejaría al servidor sin atender a ningún otro alumno mientras dura.
+    result = await run_in_threadpool(session.executor.execute_code, payload.code)
 
     return ExecuteCodeResponse(
         success=result["success"],

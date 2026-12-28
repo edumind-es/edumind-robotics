@@ -347,10 +347,13 @@ class CodeExecutor:
         self.simulator.code = code
 
         iteration_count = 0
+        limite_tiempo = time.monotonic() + TIEMPO_MAXIMO_S
 
         def guard_iteration():
             nonlocal iteration_count
             iteration_count += 1
+            if time.monotonic() > limite_tiempo:
+                raise ProgramaDetenido()
             if iteration_count > max_iterations:
                 raise SecurityError(
                     f"Loop iteration limit exceeded ({max_iterations})"
@@ -423,6 +426,18 @@ class CodeExecutor:
             ast.fix_missing_locations(tree)
             exec(compile(tree, "<edumind-simulator>", "exec"), safe_globals, {})
 
+            return {
+                "success": True,
+                "state": self.simulator.get_state(),
+                "error": None
+            }
+
+        except ProgramaDetenido:
+            # No es un error: el programa se repite sin fin, como en la placa.
+            self.simulator.add_log(
+                f"⏹ El programa se repite sin parar; el simulador lo detuvo a "
+                f"los {TIEMPO_MAXIMO_S:g} s. La pantalla muestra cómo quedó."
+            )
             return {
                 "success": True,
                 "state": self.simulator.get_state(),
@@ -544,6 +559,21 @@ class CodeExecutor:
 class SecurityError(Exception):
     """Error de seguridad en ejecución de código"""
     pass
+
+
+class ProgramaDetenido(BaseException):
+    """El programa superó el tiempo máximo (típico de un `while True`).
+
+    Hereda de BaseException para que un `try/except Exception` del alumno
+    no pueda capturarla y seguir en bucle.
+    """
+    pass
+
+
+# Tiempo máximo que corre un programa en el simulador. Un `while True` no
+# acaba nunca: antes se cortaba a las 10 000 vueltas (más de 3 minutos con
+# sleep) y mientras tanto el servidor no atendía a nadie.
+TIEMPO_MAXIMO_S = 3.0
 
 
 def create_executor(simulator_id: str = "default") -> CodeExecutor:

@@ -52,3 +52,23 @@ test('flujo docente: carga ejemplo, guarda proyecto local y exporta paquete para
 
   expect(download.suggestedFilename()).toBe('e2e_hardware_bundle.zip')
 })
+
+test('vibe coding: describe una idea, usa el código y lo ejecuta, sin tocar el chat del laboratorio', async ({ page }) => {
+  const peticionesChat: string[] = []
+  page.on('request', (req) => {
+    if (req.url().includes('/api/chat/message/stream')) peticionesChat.push(req.url())
+  })
+
+  await page.goto('/')
+  await page.getByRole('button', { name: /Vibe Coding/ }).first().click()
+
+  await page.getByPlaceholder(/parpadear los LEDs/).fill('Un corazón')
+  await page.getByRole('button', { name: /Generar con IA/ }).click()
+
+  await expect(page.getByText(/Código listo/)).toBeVisible()
+  await page.getByRole('button', { name: /Usar este código en el editor/ }).click()
+  await page.getByTestId('execute-code').click()
+
+  await expect(page.getByTestId('led-2-2')).toHaveCSS('opacity', '1')
+  expect(peticionesChat).toHaveLength(0)
+})

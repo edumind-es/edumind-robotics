@@ -8,6 +8,12 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
 - La validación del token de identidad (SSO opcional) usa PyJWT en lugar de
   `python-jose`, solo acepta RS256 y exige caducidad, emisor y destinatario.
 
+### Corregido
+- El chat del tutor fallaba en cada mensaje.
+- Un bucle sin fin bloqueaba el simulador; ahora se detiene a los 3 segundos.
+- Vibe Coding pide el código con la API real de la placa y no comparte el
+  chat del Laboratorio. De momento, solo micro:bit.
+
 ## [1.0.1] — 2026-09-26
 
 Corrección tras la evaluación VCER del 2026-09-25 (de «No recomendable,
