@@ -109,6 +109,7 @@ class OllamaService:
         temperature: float = 0.7,
         system_prompt: Optional[str] = None,
         base_url: Optional[str] = None,
+        num_predict: Optional[int] = None,
     ) -> AsyncGenerator[str, None]:
         """
         Chat con streaming de respuestas.
@@ -158,7 +159,8 @@ class OllamaService:
                 # Tope de respuesta. En CPU generamos ~13 tokens/s, así que 2048
                 # tokens eran más de 2 minutos de espera; 400 deja respuestas de
                 # ~30 s. Ajustable con OLLAMA_NUM_PREDICT.
-                "num_predict": self.num_predict,
+                # Vibe Coding pide algo más: un programa completo no cabe en 400.
+                "num_predict": num_predict or self.num_predict,
             }
         }
 

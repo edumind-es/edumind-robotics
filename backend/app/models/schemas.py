@@ -158,6 +158,14 @@ class CodeGenerationRequest(BaseModel):
         default=True,
         description="Incluir explicación del código"
     )
+    nivel: NivelExplicacion = Field(
+        default=NivelExplicacion.NORMAL,
+        description="Cómo debe contarse la explicación",
+    )
+    idioma: Idioma = Field(
+        default=Idioma.ES,
+        description="Lengua de la explicación y los comentarios",
+    )
 
     class Config:
         json_schema_extra = {

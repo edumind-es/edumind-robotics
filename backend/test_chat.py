@@ -66,10 +66,13 @@ def test_chat_stream_uses_local_tutor_contract(monkeypatch):
 
 
 def test_code_generation_stream_can_be_mocked_without_ollama(monkeypatch):
-    async def fake_generate_code(*args, **kwargs):
+    llamadas = []
+
+    async def fake_chat_stream(*args, **kwargs):
+        llamadas.append(kwargs)
         yield "```python\nfrom microbit import *\ndisplay.show(Image.HEART)\n```"
 
-    monkeypatch.setattr(chat_router.ollama_service, "generate_code", fake_generate_code)
+    monkeypatch.setattr(chat_router.ollama_service, "chat_stream", fake_chat_stream)
 
     response = client.post(
         "/api/chat/generate-code/stream",
@@ -84,3 +87,7 @@ def test_code_generation_stream_can_be_mocked_without_ollama(monkeypatch):
 
     assert response.status_code == 200
     assert "display.show(Image.HEART)" in response.text
+    # Vibe Coding usa la referencia de API real y sus propias reglas
+    system_prompt = llamadas[0]["system_prompt"]
+    assert "API REAL DE MICRO:BIT" in system_prompt
+    assert "MODO VIBE CODING" in system_prompt

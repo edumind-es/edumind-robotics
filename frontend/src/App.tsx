@@ -298,9 +298,6 @@ function App() {
           simulatorState={simulatorState}
           onButtonPress={pressButton}
           onButtonRelease={releaseButton}
-          onSendMessage={sendChatMessage}
-          isStreaming={isStreaming}
-          messages={messages}
         />
         </Suspense>
       )}
