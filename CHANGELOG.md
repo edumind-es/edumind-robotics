@@ -14,6 +14,10 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
 - Vibe Coding pide el código con la API real de la placa y no comparte el
   chat del Laboratorio. De momento, solo micro:bit.
 
+### Accesibilidad
+- Los proyectos guardados se abren también con el teclado, y los botones de
+  actualizar y eliminar dicen a qué proyecto afectan.
+
 ## [1.0.1] — 2026-09-26
 
 Corrección tras la evaluación VCER del 2026-09-25 (de «No recomendable,
