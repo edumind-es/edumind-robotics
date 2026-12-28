@@ -18,6 +18,9 @@ test.beforeEach(async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: /Abrir Laboratorio/ }).click()
   await page.getByRole('button', { name: '📁 Proyectos' }).click()
+  // La lista se pinta un instante después que el panel: sin esperarla, el
+  // tabulador salta a lo siguiente de la página.
+  await expect(page.getByText('Semaforo')).toBeVisible()
 })
 
 for (const tecla of ['Enter', 'Space']) {
