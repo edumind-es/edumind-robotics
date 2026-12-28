@@ -16,7 +16,7 @@
   "dependencies": {
     "@edumind/footer": "github:edumind-es/edumind-footer",
     "@monaco-editor/react": "^4.7.0",
-    "axios": "^1.13.2",
+    "axios": "^1.23.0",
     "monaco-editor": "^0.56.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
