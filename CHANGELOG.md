@@ -17,6 +17,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
 ### Accesibilidad
 - Los proyectos guardados se abren también con el teclado, y los botones de
   actualizar y eliminar dicen a qué proyecto afectan.
+- Se leen los textos «Exportar JSON», «Importar JSON» y «Hardware objetivo»,
+  que eran azul claro sobre fondo claro.
 
 ## [1.0.1] — 2026-09-26
 
