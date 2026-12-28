@@ -141,8 +141,16 @@
     background: color-mix(in srgb, var(--lm-emocional) 16%, transparent);
 }
 
+/* Es un <button> para poder abrir el proyecto con el teclado: se le quita el
+   aspecto de botón del navegador. */
 .project-item__info {
     flex: 1;
+    min-width: 0;
+    padding: 0;
+    border: none;
+    background: transparent;
+    font: inherit;
+    text-align: left;
     cursor: pointer;
     display: flex;
     flex-direction: column;
