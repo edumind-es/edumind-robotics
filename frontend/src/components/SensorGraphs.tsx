@@ -76,11 +76,12 @@ const SensorGraphs: React.FC<SensorGraphsProps> = ({ sensors, onClose }) => {
         ctx.fillRect(0, 0, width, height)
 
         // Get data based on active graph
-        let data: number[] = []
+        // Sin valor inicial: las tres ramas de abajo los asignan siempre.
+        let data: number[]
         let minVal = 0
         let maxVal = 100
-        let color = '#00d9ff'
-        let label = ''
+        let color: string
+        let label: string
 
         if (activeGraph === 'temperature') {
             data = history.map(h => h.temperature)

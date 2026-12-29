@@ -30,9 +30,19 @@ export default defineConfig([
     extends: [
       js.configs.recommended,
       tseslint.configs.recommended,
-      reactHooks.configs['recommended-latest'],
       reactRefresh.configs.vite,
     ],
+    // react-hooks 7 mete en su preajuste «recommended» las reglas del
+    // compilador de React (set-state-in-effect, static-components,
+    // immutability...), que hoy dan 11 errores en 9 ficheros. Hasta hacer esa
+    // adaptación se mantienen las dos reglas que ya se aplicaban con la v5.
+    // Para adoptarlas: sustituir este bloque por
+    // reactHooks.configs.flat['recommended-latest'] dentro de «extends».
+    plugins: { 'react-hooks': reactHooks },
+    rules: {
+      'react-hooks/rules-of-hooks': 'error',
+      'react-hooks/exhaustive-deps': 'warn',
+    },
     languageOptions: {
       ecmaVersion: 2020,
       globals: globals.browser,
