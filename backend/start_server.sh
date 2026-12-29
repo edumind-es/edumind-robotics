@@ -33,7 +33,7 @@ if ! curl -s http://localhost:11434/api/tags > /dev/null 2>&1; then
 fi
 
 # Configurar PYTHONPATH para incluir paquetes de usuario
-export PYTHONPATH=/home/nuevoadmin/.local/lib/python3.10/site-packages:$PYTHONPATH
+export PYTHONPATH="$HOME/.local/lib/python3.10/site-packages:$PYTHONPATH"
 
 PORT=${PORT:-8002}
 

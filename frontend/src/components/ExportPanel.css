@@ -48,7 +48,7 @@
     display: grid;
     gap: 0.4rem;
     margin-bottom: 1rem;
-    color: #bdefff;
+    color: var(--lm-ink);
     font-size: 0.9rem;
 }
 

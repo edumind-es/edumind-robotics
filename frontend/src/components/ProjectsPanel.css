@@ -75,7 +75,7 @@
 .projects-panel__secondary-actions button {
     background: color-mix(in srgb, var(--lm-mental) 19%, transparent);
     border: 1px solid color-mix(in srgb, var(--lm-mental) 56%, transparent);
-    color: #bdefff;
+    color: var(--lm-ink);
     padding: 0.55rem;
     border-radius: 8px;
     cursor: pointer;
@@ -141,8 +141,16 @@
     background: color-mix(in srgb, var(--lm-emocional) 16%, transparent);
 }
 
+/* Es un <button> para poder abrir el proyecto con el teclado: se le quita el
+   aspecto de botón del navegador. */
 .project-item__info {
     flex: 1;
+    min-width: 0;
+    padding: 0;
+    border: none;
+    background: transparent;
+    font: inherit;
+    text-align: left;
     cursor: pointer;
     display: flex;
     flex-direction: column;

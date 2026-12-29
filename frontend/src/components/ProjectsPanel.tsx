@@ -168,7 +168,7 @@ const ProjectsPanel: React.FC<ProjectsPanelProps> = ({
             <div className="projects-panel__header">
                 <h3>💾 Mis Proyectos</h3>
                 {onClose && (
-                    <button className="close-btn" onClick={onClose}>×</button>
+                    <button className="close-btn" onClick={onClose} aria-label="Cerrar proyectos">×</button>
                 )}
             </div>
 
@@ -208,15 +208,20 @@ const ProjectsPanel: React.FC<ProjectsPanelProps> = ({
                             key={project.id}
                             className={`project-item ${selectedProject?.id === project.id ? 'active' : ''}`}
                         >
-                            <div className="project-item__info" onClick={() => handleLoadProject(project)}>
+                            <button
+                                type="button"
+                                className="project-item__info"
+                                onClick={() => handleLoadProject(project)}
+                            >
                                 <span className="project-name">{project.name}</span>
                                 <span className="project-date">{formatDate(project.updatedAt)}</span>
-                            </div>
+                            </button>
                             <div className="project-item__actions">
                                 <button
                                     className="update-btn"
                                     onClick={() => handleUpdateProject(project)}
                                     title="Actualizar con código actual"
+                                    aria-label={`Actualizar «${project.name}» con el código actual`}
                                 >
                                     🔄
                                 </button>
@@ -224,6 +229,7 @@ const ProjectsPanel: React.FC<ProjectsPanelProps> = ({
                                     className="delete-btn"
                                     onClick={() => handleDeleteProject(project.id)}
                                     title="Eliminar"
+                                    aria-label={`Eliminar «${project.name}»`}
                                 >
                                     🗑️
                                 </button>

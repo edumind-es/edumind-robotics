@@ -13,15 +13,12 @@ import CodeEditor from './CodeEditor'
 import MicrobitDisplay from './MicrobitDisplay'
 import MakeyMakeyDisplay from './MakeyMakeyDisplay'
 import NezhaRobot from './NezhaRobot'
+import MBot from './MBot'
 import { useAppStore } from '../store/useAppStore'
+import { generarCodigo } from '../lib/vibe'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import './VibeCoding.css'
-
-interface Message {
-  role: 'user' | 'assistant'
-  content: string
-}
 
 interface SimulatorState {
   display: { grid: number[][] }
@@ -36,7 +33,7 @@ interface SimulatorState {
   }
 }
 
-type HardwareType = 'microbit' | 'nezha' | 'makey'
+type HardwareType = 'microbit' | 'nezha' | 'mbot' | 'makey'
 type Step = 1 | 2 | 3 | 4 | 5
 
 interface VibeCodingProps {
@@ -45,10 +42,12 @@ interface VibeCodingProps {
   simulatorState: SimulatorState
   onButtonPress: (button: 'a' | 'b') => void
   onButtonRelease: (button: 'a' | 'b') => void
-  onSendMessage: (message: string) => Promise<void>
-  isStreaming: boolean
-  messages: Message[]
 }
+
+/* Placas que se ofrecen en Vibe Coding. De momento solo micro:bit: el código
+   generado para Nezha, mBot y Makey Makey todavía no se ejecuta en su propio
+   simulador. Para reactivarlas, añadirlas aquí. */
+const HARDWARE_ACTIVOS: HardwareType[] = ['microbit']
 
 const HARDWARE_INFO: Record<HardwareType, { label: string; icon: string; color: string; promptHint: string }> = {
   microbit: {
@@ -63,8 +62,14 @@ const HARDWARE_INFO: Record<HardwareType, { label: string; icon: string; color: 
     color: 'var(--lm-emocional-text)',
     promptHint: 'Ej: mover los motores hacia adelante, hacer girar las ruedas, parar el robot...',
   },
+  mbot: {
+    label: 'mBot',
+    icon: '🚗',
+    color: 'var(--lm-social-text)',
+    promptHint: 'Ej: avanzar y parar antes de la pared, seguir una línea negra, encender los LEDs en verde...',
+  },
   makey: {
-    label: 'Makey Makey',
+    label: 'Makey Makey / TeclaTecla',
     icon: '🎹',
     color: 'var(--lm-social-text)',
     promptHint: 'Ej: tocar una nota al tocar la banana, crear un piano con frutas, controlar un juego...',
@@ -74,6 +79,7 @@ const HARDWARE_INFO: Record<HardwareType, { label: string; icon: string; color: 
 const HARDWARE_PLATFORM: Record<HardwareType, string> = {
   microbit: 'micro:bit',
   nezha: 'Nezha',
+  mbot: 'mBot',
   makey: 'Makey Makey',
 }
 
@@ -88,7 +94,7 @@ const STEP_INFO: Record<Step, { title: string; icon: string; desc: string }> = {
 const QUICK_IDEAS: Record<HardwareType, string[]> = {
   microbit: [
     'Mostrar un corazón que parpadee',
-    'Crear un dado digital',
+    'Un dado: al agitar el micro:bit, mostrar un número al azar del 1 al 6',
     'Mostrar la temperatura',
     'Dibujar una carita feliz',
     'Contar cuántas veces presiono el botón A',
@@ -99,6 +105,13 @@ const QUICK_IDEAS: Record<HardwareType, string[]> = {
     'Parar el robot cuando detecte un obstáculo',
     'Mover el servo 90 grados',
     'Hacer que el robot zigzaguee',
+  ],
+  mbot: [
+    'Avanzar y parar antes de chocar con la pared',
+    'Seguir una línea negra en el suelo',
+    'Encender los LEDs en verde mientras avanza',
+    'Girar cuando el sensor vea un obstáculo cerca',
+    'Hacer que el robot dibuje un cuadrado',
   ],
   makey: [
     'Reproducir una nota al tocar la banana',
@@ -134,9 +147,6 @@ const VibeCoding: React.FC<VibeCodingProps> = ({
   simulatorState,
   onButtonPress,
   onButtonRelease,
-  onSendMessage,
-  isStreaming,
-  messages,
 }) => {
   const [hardware, setHardware] = useState<HardwareType>('microbit')
   const [step, setStep] = useState<Step>(1)
@@ -145,13 +155,26 @@ const VibeCoding: React.FC<VibeCodingProps> = ({
   const [codeInserted, setCodeInserted] = useState(false)
   const [executedOnce, setExecutedOnce] = useState(false)
 
+  /* Respuesta de la IA para la idea actual. Vibe Coding no comparte la
+     conversación del Laboratorio: cada idea empieza de cero. */
+  const [respuesta, setRespuesta] = useState('')
+  const [isStreaming, setIsStreaming] = useState(false)
+  const abortRef = useRef<AbortController | null>(null)
+
   const responseRef = useRef<HTMLDivElement>(null)
+
+  // Si el alumno sale de la vista, cortar la generación en curso
+  useEffect(() => () => abortRef.current?.abort(), [])
 
   const makeyPins = useAppStore((s) => s.makeyPins)
   const nezhaState = useAppStore((s) => s.nezhaState)
   const setMotor = useAppStore((s) => s.setMotor)
   const setServo = useAppStore((s) => s.setServo)
   const initNezhaSession = useAppStore((s) => s.initNezhaSession)
+  const mbotState = useAppStore((s) => s.mbotState)
+  const setMBotMotor = useAppStore((s) => s.setMBotMotor)
+  const setMBotSensor = useAppStore((s) => s.setMBotSensor)
+  const initMBotSession = useAppStore((s) => s.initMBotSession)
   const touchPin = useAppStore((s) => s.touchPin)
   const releasePin = useAppStore((s) => s.releasePin)
   const initMakeySession = useAppStore((s) => s.initMakeySession)
@@ -163,10 +186,12 @@ const VibeCoding: React.FC<VibeCodingProps> = ({
       initMakeySession()
     } else if (hardware === 'nezha') {
       initNezhaSession()
+    } else if (hardware === 'mbot') {
+      initMBotSession()
     }
-  }, [hardware, initMakeySession, initNezhaSession])
+  }, [hardware, initMakeySession, initNezhaSession, initMBotSession])
 
-  const lastAiMessage = messages.filter((m) => m.role === 'assistant').pop()
+  const lastAiMessage = respuesta ? { content: respuesta } : null
   const extractedCode = lastAiMessage ? extractCode(lastAiMessage.content) : null
   const explanation = lastAiMessage ? extractExplanation(lastAiMessage.content) : ''
 
@@ -179,34 +204,41 @@ const VibeCoding: React.FC<VibeCodingProps> = ({
 
   // Avanzar paso automáticamente cuando la IA termina de responder
   useEffect(() => {
-    if (!isStreaming && lastAiMessage && step === 2) {
+    if (!isStreaming && respuesta && step === 2) {
       setStep(3)
     }
-  }, [isStreaming, lastAiMessage, step])
+  }, [isStreaming, respuesta, step])
 
   const handleGenerate = useCallback(async () => {
     if (!objective.trim() || isStreaming) return
     setStep(2)
     setCodeInserted(false)
     setExecutedOnce(false)
+    setRespuesta('')
+    setIsStreaming(true)
 
-    const platform = HARDWARE_PLATFORM[hardware]
-    const prompt = `Eres un tutor de robótica para alumnos de 7 a 12 años.
-Genera código MicroPython para ${platform}.
+    abortRef.current?.abort()
+    const controlador = new AbortController()
+    abortRef.current = controlador
 
-OBJETIVO DEL ALUMNO: ${objective}
-
-INSTRUCCIONES:
-1. Incluye el código en un bloque \`\`\`python ... \`\`\`
-2. Añade comentarios breves en español dentro del código
-3. Después del código, explica en 2-3 frases sencillas qué hace cada parte, usando palabras que entiendan niños de primaria
-4. Usa un tono amigable y animador
-
-AHORA genera el código para: ${objective}`
-
-    await onSendMessage(prompt)
-    setObjective('')
-  }, [objective, isStreaming, hardware, onSendMessage])
+    try {
+      // Las instrucciones para la IA las pone el backend, con la API real de la placa
+      await generarCodigo({
+        objetivo: objective.trim(),
+        plataforma: HARDWARE_PLATFORM[hardware],
+        signal: controlador.signal,
+        onChunk: setRespuesta,
+      })
+      setObjective('')
+    } catch (error) {
+      if (!controlador.signal.aborted) {
+        console.error('❌ Error en Vibe Coding:', error)
+        setRespuesta('⚠️ La IA no ha podido responder. Inténtalo de nuevo en un momento.')
+      }
+    } finally {
+      if (abortRef.current === controlador) setIsStreaming(false)
+    }
+  }, [objective, isStreaming, hardware])
 
   const handleInsertCode = useCallback(() => {
     if (!extractedCode) return
@@ -239,10 +271,12 @@ AHORA genera el código para: ${objective}`
   }
 
   return (
-    <div className="vc-root">
-      {/* Selector de hardware */}
+    <main className="vc-root" id="contenido">
+      <h1 className="vc-titulo-oculto">Vibe Coding: describe, lee, prueba</h1>
+      {/* Selector de hardware (oculto mientras solo haya una placa) */}
+      {HARDWARE_ACTIVOS.length > 1 && (
       <div className="vc-hardware-bar">
-        {(Object.keys(HARDWARE_INFO) as HardwareType[]).map((hw) => (
+        {HARDWARE_ACTIVOS.map((hw) => (
           <button
             key={hw}
             className={`vc-hw-btn ${hardware === hw ? 'vc-hw-btn--active' : ''}`}
@@ -254,6 +288,7 @@ AHORA genera el código para: ${objective}`
           </button>
         ))}
       </div>
+      )}
 
       {/* Indicador de pasos */}
       <div className="vc-steps" aria-label="Pasos del proceso">
@@ -279,7 +314,7 @@ AHORA genera el código para: ${objective}`
           <div className={`vc-card vc-card--idea ${step === 1 ? 'vc-card--active' : ''}`}>
             <div className="vc-card-header">
               <span className="vc-card-step">Paso 1</span>
-              <h3>💭 ¿Qué quieres crear?</h3>
+              <h2>💭 ¿Qué quieres crear?</h2>
               <p className="vc-card-hint">
                 Escríbelo con tus palabras. La IA lo convierte en código para{' '}
                 <strong style={{ color: HARDWARE_INFO[hardware].color }}>
@@ -333,7 +368,7 @@ AHORA genera el código para: ${objective}`
             <div className={`vc-card vc-card--response ${step === 2 || step === 3 ? 'vc-card--active' : ''}`}>
               <div className="vc-card-header">
                 <span className="vc-card-step">Paso 2 → 3</span>
-                <h3>
+                <h2>
                   {isStreaming ? (
                     <><span className="vc-dot-pulse" />La IA está escribiendo tu código...</>
                   ) : extractedCode ? (
@@ -341,7 +376,7 @@ AHORA genera el código para: ${objective}`
                   ) : (
                     <>🤔 La IA ha respondido</>
                   )}
-                </h3>
+                </h2>
                 {!isStreaming && (
                   <p className="vc-card-hint">
                     La Inteligencia Artificial ha leído lo que pediste y ha escrito instrucciones en
@@ -404,9 +439,9 @@ AHORA genera el código para: ${objective}`
             <div className={`vc-card vc-card--editor ${step === 4 || step === 5 ? 'vc-card--active' : ''}`}>
               <div className="vc-card-header">
                 <span className="vc-card-step">Paso 4 → 5</span>
-                <h3>
+                <h2>
                   {executedOnce ? '✏️ Modifica y experimenta' : '▶ Prueba en el simulador'}
-                </h3>
+                </h2>
                 <p className="vc-card-hint">
                   {executedOnce
                     ? '¡El código funciona! Ahora puedes cambiarlo: modifica números, textos o instrucciones. La IA cometió errores? Corrígelos tú.'
@@ -426,7 +461,7 @@ AHORA genera el código para: ${objective}`
             <div className="vc-card vc-card--congrats">
               <div className="vc-congrats-inner">
                 <div className="vc-congrats-emoji">🎉</div>
-                <h3>¡Lo has conseguido!</h3>
+                <h2>¡Lo has conseguido!</h2>
                 <p>
                   Has pedido a la IA que cree código, lo has leído, lo has cargado en el editor
                   y lo has ejecutado en el simulador. Eso es exactamente lo que hacen los
@@ -447,13 +482,15 @@ AHORA genera el código para: ${objective}`
           <div className="vc-card vc-card--simulator">
             <div className="vc-card-header">
               <span className="vc-card-step">Simulador</span>
-              <h3>{HARDWARE_INFO[hardware].icon} {HARDWARE_INFO[hardware].label} Virtual</h3>
+              <h2>{HARDWARE_INFO[hardware].icon} {HARDWARE_INFO[hardware].label} Virtual</h2>
               <p className="vc-card-hint">
                 Este es el robot virtual. Cuando ejecutes el código, verás aquí lo que pasaría
                 en el robot real.
               </p>
             </div>
-            {hardware === 'nezha' ? (
+            {hardware === 'mbot' ? (
+              <MBot estado={mbotState} onMotor={setMBotMotor} onSensor={setMBotSensor} />
+            ) : hardware === 'nezha' ? (
               <NezhaRobot
                 motors={nezhaState.motors}
                 servos={nezhaState.servos}
@@ -489,7 +526,7 @@ AHORA genera el código para: ${objective}`
 
           {/* Burbuja pedagógica: explica qué hace la IA */}
           <div className="vc-card vc-card--explainer">
-            <h4>🧠 ¿Qué hace la IA?</h4>
+            <h3>🧠 ¿Qué hace la IA?</h3>
             <div className="vc-explainer-steps">
               <div className="vc-explainer-item">
                 <span className="vc-explainer-num">1</span>
@@ -515,7 +552,7 @@ AHORA genera el código para: ${objective}`
 
           {/* Atajos de teclado */}
           <div className="vc-card vc-card--tips">
-            <h4>⌨️ Atajos</h4>
+            <h3>⌨️ Atajos</h3>
             <ul className="vc-tips-list">
               <li><kbd>Enter</kbd> en el cuadro de texto → Generar código</li>
               <li>Botones <strong>A</strong> y <strong>B</strong> del micro:bit → clic en el simulador</li>
@@ -524,7 +561,7 @@ AHORA genera el código para: ${objective}`
           </div>
         </div>
       </div>
-    </div>
+    </main>
   )
 }
 

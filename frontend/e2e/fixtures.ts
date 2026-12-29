@@ -113,6 +113,24 @@ export const mockEdumindApi = async (page: Page) => {
     })
   })
 
+  // Vibe Coding tiene su propia ruta (no comparte el chat del Laboratorio)
+  await page.route('**/api/chat/generate-code/stream', async (route) => {
+    const response = [
+      `data: ${JSON.stringify(`\`\`\`python\n${generatedCode}\`\`\`\n\nEste programa dibuja un corazón.`)}`,
+      'data: [DONE]',
+      '',
+    ].join('\n\n')
+
+    await route.fulfill({
+      status: 200,
+      headers: {
+        'content-type': 'text/event-stream',
+        'cache-control': 'no-cache',
+      },
+      body: response,
+    })
+  })
+
   await page.route('**/api/chat/message/stream', async (route) => {
     const response = [
       `data: ${JSON.stringify(`Claro, revisa este codigo antes de ejecutarlo:\n\n\`\`\`python\n${generatedCode}\`\`\``)}`,

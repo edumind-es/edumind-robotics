@@ -1,7 +1,7 @@
 {
   "name": "frontend",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.1",
   "author": "Luis Vilela Acuña <contacto@edumind.es>",
   "type": "module",
   "scripts": {
@@ -16,7 +16,7 @@
   "dependencies": {
     "@edumind/footer": "github:edumind-es/edumind-footer",
     "@monaco-editor/react": "^4.7.0",
-    "axios": "^1.13.2",
+    "axios": "^1.23.0",
     "monaco-editor": "^0.56.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
@@ -38,10 +38,10 @@
     "globals": "^17.11.0",
     "typescript": "~5.9.3",
     "typescript-eslint": "^8.46.3",
-    "vite": "^8.2.2"
+    "vite": "^8.2.6"
   },
   "license": "(AGPL-3.0-or-later OR EUPL-1.2)",
   "overrides": {
-    "dompurify": "^3.4.13"
+    "dompurify": "^3.5.0"
   }
 }
