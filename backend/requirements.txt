@@ -1,6 +1,6 @@
 # Core Framework
-fastapi==0.165.0
-uvicorn[standard]==0.54.0
+fastapi==0.168.5
+uvicorn[standard]==0.58.0
 pydantic==2.14.4
 
 # HTTP Client para Ollama
@@ -8,7 +8,7 @@ httpx==0.29.0
 PyJWT[crypto]==2.15.1
 
 # Utilidades
-python-multipart==0.0.34
+python-multipart==0.0.37
 
 # Logging y debugging
-python-dotenv==1.2.4
+python-dotenv==1.2.5
