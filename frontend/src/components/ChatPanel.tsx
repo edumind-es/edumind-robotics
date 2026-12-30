@@ -187,10 +187,10 @@ const ChatPanel: React.FC<ChatPanelProps> = ({
             ))}
 
             {/*
-              El modelo corre en local sobre CPU y tarda unos segundos en soltar
+              El modelo corre en el servidor de EDUmind sobre CPU y tarda unos segundos en soltar
               la primera palabra. Sin esta burbuja el alumno se queda mirando un
               hueco vacío y cree que la app se ha colgado. Además aprovechamos la
-              espera para recordarle por qué es local.
+              espera para decirle dónde se está pensando.
             */}
             {isStreaming && messages[messages.length - 1]?.role === 'user' && (
               <div className="message message--assistant">
