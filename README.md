@@ -44,7 +44,7 @@ Empieza sin la IA: abre el corazón, cambiad la imagen y ejecutad. Con eso ya ha
 ## Dónde están los datos
 
 - **Los proyectos guardados**, en el navegador de ese ordenador. En otro equipo no aparecen.
-- **Lo que se escribe a la IA y el código que se ejecuta**, viaja al servidor de EDUmind para dar la respuesta. No se guarda. La conexión pasa por Cloudflare.
+- **Lo que se escribe a la IA y el código que se ejecuta**, viaja al servidor de EDUmind para dar la respuesta. La app no lo guarda. La conexión pasa por la red de Cloudflare.
 
 La app no pide nombre ni correo, no tiene cuentas de alumnado ni analítica. La IA funciona en el propio servidor de EDUmind, no en el de otra empresa.
 
@@ -134,7 +134,7 @@ Este recurso se ha desarrollado con *vibe coding* con asistencia de IA (Claude C
 - Los textos que ve el alumnado (plantillas, explicaciones, instrucciones de carga en el hardware) están revisados; las exportaciones a MakeCode y Scratch siguen marcadas como experimentales porque no se han probado en esos editores.
 - La versión compilada se ha abierto en Chromium (Playwright) para la auditoría automática de accesibilidad con axe-core (contraste y nombres accesibles). El envío por USB usa WebUSB y la propia app avisa de que necesita Chrome o Edge (`frontend/src/lib/microbit.ts`).
 
-Además, en tiempo de ejecución la app usa un modelo de IA local (Ollama) como tutor: es la función central, y está descrita en la página «Pedagogía» de la propia app.
+Además, en tiempo de ejecución la app usa un modelo de IA que corre en su mismo servidor (Ollama) como tutor: es la función central, y está descrita en la página «Pedagogía» de la propia app.
 
 Este repositorio es una *release saneada* para revisión y auditoría: no incluye secretos, configuración de despliegue ni datos de aula. Ver [OPEN_SOURCE_RELEASE.md](OPEN_SOURCE_RELEASE.md).
 

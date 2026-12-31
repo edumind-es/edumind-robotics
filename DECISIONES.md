@@ -8,10 +8,11 @@
 El tutor usa Ollama con un modelo pequeño (`qwen2.5:3b`) en el mismo
 servidor. El backend **rechaza** cualquier `OLLAMA_BASE_URL` que no sea
 local (`ollama_service.py`). Motivo: el chat recibe texto libre de menores;
-que no salga a ningún proveedor externo es una condición, no una
-preferencia. Coste asumido: respuestas más lentas (unos 13 tokens/s en
+que no salga a ningún proveedor de IA externo es una condición, no una
+preferencia. El texto sí viaja por internet desde el centro hasta ese
+servidor. Coste asumido: respuestas más lentas (unos 13 tokens/s en
 CPU); por eso el tutor se limita a 200 palabras y la interfaz muestra una
-burbuja de espera que explica que «está pensando en este ordenador».
+burbuja de espera que explica que está «pensando en el servidor de EDUmind».
 
 ## Sin cuentas, sin datos personales, sin analítica
 

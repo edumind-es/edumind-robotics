@@ -2,7 +2,7 @@
  * Copyright (C) 2024-2026 Luis Vilela Acuña <contacto@edumind.es>
  * Author: Luis Vilela Acuña
  *
- * Pedagogía — el porqué de la app: IA local, comprensión frente a copia,
+ * Pedagogía — el porqué de la app: dónde corre la IA, comprensión frente a copia,
  * y un FAQ de consulta para docentes y familias.
  */
 
@@ -12,7 +12,7 @@ import './Pedagogia.css'
 interface PedagogiaProps {
   /* Modelo realmente en uso, leído de /api/system/policy. */
   aiModel: string
-  /* true si el endpoint de IA es local; pinta la promesa de privacidad. */
+  /* true si el endpoint de IA está en el mismo servidor que la app. */
   aiLocal: boolean
   onStart: () => void
 }
@@ -22,11 +22,13 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
     q: '¿Los datos de mis alumnos salen del centro?',
     a: (
       <>
-        No. El modelo se ejecuta en el servidor de EDUmind y las preguntas se
-        procesan ahí mismo. No hay cuenta de OpenAI, ni de Google, ni de ningún
-        tercero: no existe un contrato de encargado de tratamiento que firmar
-        porque no hay nadie a quien ceder los datos. La app además rechaza por
-        código cualquier intento de apuntar la IA a un servidor remoto.
+        Sí. Lo que se escribe al tutor y el código que se ejecuta o se
+        exporta viajan por internet hasta el servidor de EDUmind, pasando por
+        la red de Cloudflare. El modelo se ejecuta en ese servidor y las
+        preguntas se procesan ahí. La app no las envía a OpenAI, ni a Google,
+        ni a ningún otro servicio de IA, y rechaza por código que la IA
+        apunte a un servidor remoto si no se ha permitido expresamente en la
+        configuración. Los proyectos guardados se quedan en el navegador.
       </>
     ),
   },
@@ -34,12 +36,12 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
     q: '¿Por qué tarda unos segundos en responder?',
     a: (
       <>
-        Porque piensa aquí, no en un centro de datos. Un servicio en la nube
-        reparte tu pregunta entre miles de tarjetas gráficas; nosotros usamos un
-        procesador. Esa espera de unos segundos es exactamente el precio de que
-        la pregunta de un menor no viaje a ninguna parte. Nos ha parecido un
-        precio justo, y hemos ajustado el tutor para que responda corto y al
-        grano en lugar de soltar parrafadas.
+        Porque el modelo corre en el servidor de EDUmind. Un servicio
+        comercial reparte tu pregunta entre miles de tarjetas gráficas;
+        nosotros usamos un procesador. Esa espera de unos segundos es el
+        precio de que la pregunta de un menor no se envíe a un servicio de IA
+        externo. Nos ha parecido un precio justo, y hemos ajustado el tutor
+        para que responda corto y al grano en lugar de soltar parrafadas.
       </>
     ),
   },
@@ -71,9 +73,11 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
     q: '¿Se guarda lo que escriben los alumnos?',
     a: (
       <>
-        Las conversaciones no se persisten. Puedes comprobarlo tú mismo: la
-        franja de privacidad que aparece en la app lee el estado real del
-        servidor, no un texto decorativo que hayamos escrito nosotros.
+        La app no guarda las conversaciones en el servidor: no tiene base de
+        datos. El historial vive en la página abierta y con cada pregunta se
+        envían, como mucho, los doce mensajes anteriores para que el tutor
+        tenga contexto. El servidor web sí anota cada petición, como cualquier
+        web: fecha, dirección IP anonimizada, ruta y navegador, no lo que se ha escrito.
       </>
     ),
   },
@@ -98,8 +102,8 @@ const Pedagogia: React.FC<PedagogiaProps> = ({ aiModel, aiLocal, onStart }) => {
           <p className="edm-kicker">La pedagogía detrás del laboratorio</p>
           <h1>Entender el código, no solo obtenerlo</h1>
           <p className="edm-subtitle">
-            Por qué este laboratorio usa una IA que corre en el propio centro,
-            responde despacio y explica línea a línea.
+            Por qué este laboratorio usa una IA que corre en el servidor de
+            EDUmind, responde despacio y explica línea a línea.
           </p>
         </header>
 
@@ -121,7 +125,7 @@ const Pedagogia: React.FC<PedagogiaProps> = ({ aiModel, aiLocal, onStart }) => {
         </section>
 
         <section className="pedagogia__section pedagogia__section--highlight" aria-labelledby="ped-local">
-          <h2 id="ped-local">Qué significa que la IA sea local</h2>
+          <h2 id="ped-local">Dónde se ejecuta la IA</h2>
           <p>
             {aiLocal ? (
               <>
@@ -131,17 +135,17 @@ const Pedagogia: React.FC<PedagogiaProps> = ({ aiModel, aiLocal, onStart }) => {
             ) : (
               <>
                 Atención: la comprobación automática indica que el punto de IA no
-                es local. Revísalo antes de usarlo con alumnado.
+                está en el servidor de la app. Revísalo antes de usarlo con
+                alumnado.
               </>
             )}{' '}
-            La pregunta que escribe un alumno de diez años entra en un ordenador,
-            se responde en ese ordenador y ahí se queda.
+            La pregunta que escribe un alumno de diez años viaja por internet
+            hasta ese servidor y se responde ahí; la app no la guarda.
           </p>
           <ul className="pedagogia__list">
             <li>
-              <strong>Sin cesión a terceros.</strong> No hay proveedor externo al
-              que ceder datos de menores, que son categoría especialmente
-              protegida.
+              <strong>Sin proveedor de IA externo.</strong> Las preguntas no se
+              envían a ninguna empresa de IA.
             </li>
             <li>
               <strong>Sin cuentas ni registro para el alumnado.</strong> Nadie
@@ -149,15 +153,16 @@ const Pedagogia: React.FC<PedagogiaProps> = ({ aiModel, aiLocal, onStart }) => {
             </li>
             <li>
               <strong>Verificable, no prometido.</strong> La app comprueba en
-              cada arranque que el punto de IA es local y lo muestra en pantalla.
+              cada arranque que el punto de IA está en su mismo servidor y lo
+              muestra en pantalla.
               Si alguien lo cambiara, se vería.
             </li>
           </ul>
           <p className="pedagogia__note">
             Desde agosto de 2026 el Reglamento europeo de IA exige a los centros
             responsabilidades concretas sobre los sistemas que usan con su
-            alumnado. Una herramienta que no envía nada fuera simplifica esa
-            conversación antes de que empiece.
+            alumnado. Una herramienta que no depende de un proveedor de IA
+            externo simplifica esa conversación.
           </p>
         </section>
 
@@ -165,9 +170,9 @@ const Pedagogia: React.FC<PedagogiaProps> = ({ aiModel, aiLocal, onStart }) => {
           <h2 id="ped-espera">Sobre la espera</h2>
           <p>
             El tutor tarda unos segundos en arrancar la respuesta. No está
-            colgado: está pensando en local. Preferimos decirlo claro en vez de
-            disimularlo, porque esa espera es la prueba visible de que la
-            pregunta no ha salido del centro. Aun así hemos ajustado el sistema
+            colgado: está pensando en el servidor de EDUmind. Preferimos
+            decirlo claro en vez de disimularlo. Aun así hemos ajustado el
+            sistema
             para que empiece a escribir cuanto antes y sea breve: en un aula, una
             respuesta corta y clara vale más que una larga y perfecta.
           </p>

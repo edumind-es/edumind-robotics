@@ -70,7 +70,7 @@ const NavBar: React.FC<NavBarProps> = ({ currentView, onNavigate, isAiReady, isS
         {/* Controles */}
         <div className="edm-navbar__controls">
           {/* Estado IA */}
-          <div className="edm-navbar__ai-status" title={isStreaming ? 'IA pensando...' : isAiReady ? 'IA local activa' : 'IA no disponible'}>
+          <div className="edm-navbar__ai-status" title={isStreaming ? 'IA pensando...' : isAiReady ? 'IA en el servidor de EDUmind' : 'IA no disponible'}>
             <span className={`edm-navbar__ai-dot ${isStreaming ? 'edm-navbar__ai-dot--thinking' : isAiReady ? 'edm-navbar__ai-dot--ok' : 'edm-navbar__ai-dot--off'}`} />
             <span className="edm-navbar__ai-label">
               {isStreaming ? t('nav.iaActiva') : t('nav.iaLocal')}
