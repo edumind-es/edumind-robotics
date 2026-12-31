@@ -77,7 +77,7 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
         datos. El historial vive en la página abierta y con cada pregunta se
         envían, como mucho, los doce mensajes anteriores para que el tutor
         tenga contexto. El servidor web sí anota cada petición, como cualquier
-        web: fecha, dirección IP, ruta y navegador, no lo que se ha escrito.
+        web: fecha, dirección IP anonimizada, ruta y navegador, no lo que se ha escrito.
       </>
     ),
   },
