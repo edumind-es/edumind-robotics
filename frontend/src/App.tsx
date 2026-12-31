@@ -121,7 +121,7 @@ function App() {
   }, [])
 
   const aiLocal = policyStatus?.ai?.ai_endpoint_local !== false
-  const aiModel = policyStatus?.ai?.model ?? 'modelo local'
+  const aiModel = policyStatus?.ai?.model ?? 'modelo sin identificar'
   const promptsPersisted = policyStatus?.ai?.prompts_persisted === true
 
   if (auth.status === 'checking') {
@@ -144,7 +144,7 @@ function App() {
           <h1>EDUmind Robotics Lab</h1>
           <p>
             Inicia sesión directamente con EDUmind para acceder al simulador,
-            al tutor de IA local y a las herramientas de exportación.
+            al tutor de IA y a las herramientas de exportación.
           </p>
           {new URLSearchParams(window.location.search).has('auth_error') && (
             <p className="auth-gate__error">No se pudo completar el acceso. Inténtalo de nuevo.</p>

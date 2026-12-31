@@ -1,8 +1,8 @@
 # EDUmind Robotics Lab
 
-Plataforma de robótica educativa: el alumnado programa y simula robots desde el navegador, sin necesidad de hardware. Backend en FastAPI, frontend en React y flujos de aprendizaje asistidos por IA que corre en local.
+Plataforma de robótica educativa: el alumnado programa y simula robots desde el navegador, sin necesidad de hardware. Backend en FastAPI, frontend en React y flujos de aprendizaje asistidos por una IA que corre en el servidor de la app.
 
-> Los modelos de IA se ejecutan en el servidor que aloja la app (Ollama en local), no en un servicio externo. Nada de lo que escribe el alumnado sale de ahí. La app no lleva analítica ni carga nada de terceros: ver [PRIVACIDAD.md](PRIVACIDAD.md).
+> Los modelos de IA se ejecutan en el servidor que aloja la app (Ollama en ese mismo servidor), no en un servicio de IA externo. Lo que escribe el alumnado viaja por internet hasta ese servidor y no sale de él hacia ningún proveedor de IA. La app no lleva analítica ni carga nada de terceros: ver [PRIVACIDAD.md](PRIVACIDAD.md).
 
 ## Arrancar en local
 
@@ -58,7 +58,7 @@ Este recurso se ha desarrollado con *vibe coding* con asistencia de IA (Claude C
 - Los textos que ve el alumnado (plantillas, explicaciones, instrucciones de carga en el hardware) están revisados; las exportaciones a MakeCode y Scratch siguen marcadas como experimentales porque no se han probado en esos editores.
 - La versión compilada se ha abierto en Chromium (Playwright) para la auditoría automática de accesibilidad con axe-core (contraste y nombres accesibles). El envío por USB usa WebUSB y la propia app avisa de que necesita Chrome o Edge (`frontend/src/lib/microbit.ts`).
 
-Además, en tiempo de ejecución la app usa un modelo de IA local (Ollama) como tutor: es la función central, y está descrita en la página «Pedagogía» de la propia app.
+Además, en tiempo de ejecución la app usa un modelo de IA que corre en su mismo servidor (Ollama) como tutor: es la función central, y está descrita en la página «Pedagogía» de la propia app.
 
 ## Privacidad y créditos
 

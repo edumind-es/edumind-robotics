@@ -7,13 +7,13 @@ test.beforeEach(async ({ page }) => {
   await mockEdumindApi(page)
 })
 
-test('flujo alumno: pide ayuda a la IA local, inserta codigo y lo ejecuta en el simulador', async ({ page }) => {
+test('flujo alumno: pide ayuda a la IA, inserta codigo y lo ejecuta en el simulador', async ({ page }) => {
   await page.goto('/')
 
   await expect(page.getByRole('heading', { name: 'EDUmind Robotics Lab' })).toBeVisible()
   await page.getByRole('button', { name: /Abrir Laboratorio/ }).click()
 
-  await expect(page.getByText(/IA local y privacidad/)).toBeVisible()
+  await expect(page.getByText(/IA y privacidad/)).toBeVisible()
   await expect(page.getByRole('heading', { name: /Tutor EDUmind/ })).toBeVisible()
 
   await page.getByPlaceholder(/Escribe tu pregunta o solicitud/).fill('Genera un corazon para micro:bit')
