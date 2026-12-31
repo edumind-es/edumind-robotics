@@ -67,7 +67,7 @@ repositorio: se instalan en el servidor que ejecute la app.
 
 `frontend/public/vendor/lamina-v1.css` es el sistema Lámina de EDUmind
 (obra propia, misma licencia que el resto del código). EDUmind® es marca
-registrada y no se cede con el código: ver [TRADEMARKS.md](TRADEMARKS.md).
+registrada y se puede compartir gratis con la app sin modificar: ver [TRADEMARKS.md](TRADEMARKS.md).
 
 ## Iconos y sonidos
 

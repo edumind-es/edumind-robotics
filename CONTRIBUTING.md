@@ -58,7 +58,8 @@ Si crees que has subido un secreto por error, **no abras un issue público**: es
 
 Al enviar un PR aceptas que tu contribución se publique bajo la licencia doble del proyecto, **AGPL-3.0-or-later** *o* **EUPL-1.2** (ver [LICENSE](LICENSE)).
 
-La marca EDUmind® y sus logotipos no se ceden con el código: ver [TRADEMARKS.md](TRADEMARKS.md).
+Puedes compartir gratis el proyecto con el nombre y el logo de EDUmind®. Una versión modificada
+que publiques por tu cuenta lleva los tuyos: ver [TRADEMARKS.md](TRADEMARKS.md).
 
 ## Dudas
 
